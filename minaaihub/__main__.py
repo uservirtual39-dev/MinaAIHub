@@ -6,8 +6,7 @@ import statistics
 import subprocess
 import sys
 from pathlib import Path
-from urllib.request import Request, urlopen
-from urllib.error import HTTPError, URLError
+from minaaihub.groq_sdk import request as sdk_request
 
 ROOT = Path(__file__).resolve().parents[1]
 KERNEL = re.compile(r"[a-zA-Z0-9_-]+/[a-zA-Z0-9_-]+\Z")
@@ -18,23 +17,7 @@ def smoke():
             "median": statistics.median(values), "status": "ok"}
 
 def groq(model, prompt):
-    key = os.environ.get("GROQ_API_KEY")
-    if not key:
-        raise ValueError("GROQ_API_KEY is not configured")
-    if not model or len(model) > 128 or not prompt or len(prompt) > 8000:
-        raise ValueError("Specify a valid model and a prompt of 1–8000 characters")
-    data = json.dumps({"model": model, "messages": [{"role": "user", "content": prompt}],
-                       "max_tokens": 256}).encode()
-    req = Request("https://api.groq.com/openai/v1/chat/completions", data=data,
-                  headers={"Authorization": "Bearer " + key, "Content-Type": "application/json"})
-    try:
-        with urlopen(req, timeout=45) as response:
-            result = json.load(response)
-        return {"task": "groq", "model": result["model"], "answer": result["choices"][0]["message"]["content"]}
-    except HTTPError as exc:
-        raise RuntimeError(f"Groq HTTP {exc.code}") from None
-    except (URLError, TimeoutError):
-        raise RuntimeError("Groq network error or timeout") from None
+    return sdk_request(model, prompt)
 
 def kaggle_args(action, kernel, output=None):
     if not kernel or not KERNEL.fullmatch(kernel):
