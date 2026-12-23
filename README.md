@@ -20,8 +20,8 @@ Run locally or on a separately authorized research environment. Never log secret
 ## GitHub settings (optional)
 Add only dedicated, scoped secrets under Settings → Secrets and variables → Actions:
 - `GROQ_API_KEY` and repository variable `GROQ_MODEL`.
-- `KAGGLE_API_TOKEN` and repository variable `KAGGLE_KERNEL` (a public sample identifier, not a confidential name).
-Manual workflow **Public integration smoke** checks one provider at a time using a fixed public prompt or a read-only Kaggle status call; no outputs are published other than success/failure. Do not use real private data. Rotate dedicated credentials and review all code changes, especially workflows. No secrets run on PRs. Keep main protected and restrict write access. Do not accept unreviewed code changes or run secret-bearing workflows from untrusted branches.
+- `KAGGLE_API_TOKEN`; optionally set repository variable `KAGGLE_KERNEL` to a public sample identifier, not a confidential name. The authentication test does not start a notebook, use GPU minutes, or print notebook metadata.
+Manual workflow **Public integration smoke** checks one provider at a time using a fixed public prompt or a read-only Kaggle authentication check (and optional public sample status); no outputs are published other than success/failure. Do not use real private data. Rotate dedicated credentials and review all code changes, especially workflows. No secrets run on PRs. Keep main protected and restrict write access. Do not accept unreviewed code changes or run secret-bearing workflows from untrusted branches.
 
 ## Control from ChatGPT
 1. Ask ChatGPT to read this README and relevant files in `skills/` with the GitHub connector.
