@@ -12,14 +12,14 @@ CI returns a public JSON artifact, `public-python-smoke`, with count=5 and mean=
 
 ## Optional external adapters
 Run locally or on a separately authorized research environment. Never log secrets or use private prompts/datasets in this public repository.
-- Groq: set `GROQ_API_KEY` securely in the local environment, choose a currently supported model from https://console.groq.com/docs/models and save a prompt outside the repo.
+- Groq: set `GROQ_API_KEY` securely in the local environment, install `groq==1.7.0`, then choose a currently supported model from https://console.groq.com/docs/models and save a prompt outside the repo.
   `python3 -m minaaihub groq --model MODEL --prompt-file /path/to/prompt.txt`
 - Kaggle: install the official CLI (`python3 -m pip install kaggle`); configure authentication per https://github.com/Kaggle/kaggle-cli. Use `python3 -m minaaihub kaggle-status --kernel owner/slug` and `python3 -m minaaihub kaggle-output --kernel owner/slug --output /private/path`.
 - To prepare a private Kaggle notebook without running it: copy `examples/kaggle` to a private directory; rename metadata example to `kernel-metadata.json`, replace the placeholder ID with your own new kernel slug; inspect privacy settings, then use `kaggle kernels push -p /private/example --no-run`. Remove `--no-run` only after quota and execution approval. Kaggle has independent limits.
 
 ## GitHub settings (optional)
 Add only dedicated, scoped secrets under Settings → Secrets and variables → Actions:
-- `GROQ_API_KEY` and repository variable `GROQ_MODEL`.
+- `GROQ_API_KEY`. The public smoke uses the validated `openai/gpt-oss-120b` model. The local CLI accepts an explicit model argument.
 - `KAGGLE_API_TOKEN`; optionally set repository variable `KAGGLE_KERNEL` to a public sample identifier, not a confidential name. The authentication test does not start a notebook, use GPU minutes, or print notebook metadata.
 Manual workflow **Public integration smoke** checks one provider at a time using a fixed public prompt or a read-only Kaggle authentication check (and optional public sample status); no outputs are published other than success/failure. Do not use real private data. Rotate dedicated credentials and review all code changes, especially workflows. No secrets run on PRs. Keep main protected and restrict write access. Do not accept unreviewed code changes or run secret-bearing workflows from untrusted branches.
 
@@ -37,6 +37,8 @@ Official references:
 - https://docs.github.com/en/site-policy/github-terms/github-terms-for-additional-products-and-features
 - https://github.com/Kaggle/kaggle-cli
 - https://console.groq.com/docs/openai
+
+The dedicated **Groq official SDK integration check** workflow can be requested by a reviewed main-branch edit to `checks/groq-auth.txt`; it uses only a fixed public prompt and logs only status. The Kaggle authentication check can likewise be requested by editing `checks/kaggle-auth.txt`. Neither marker accepts executable input.
 
 ## Verification
 Unit tests exercise the local smoke and mocked provider calls. Live provider checks require user-configured credentials and are not proven by mocks. CI artifacts use 3-day retention.
