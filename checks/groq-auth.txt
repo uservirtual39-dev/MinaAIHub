@@ -1,0 +1,2 @@
+Explicit Groq SDK integration smoke test, 2026-12-23.
+Fixed public prompt only; no private output.
