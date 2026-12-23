@@ -25,40 +25,15 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
-      - name: Groq read-only model access diagnostic
+      - name: Install supported Groq SDK
         if: inputs.provider == 'groq'
-        env:
-          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
-          GROQ_MODEL: ${{ vars.GROQ_MODEL }}
-        run: |
-          python3 - <<'PY'
-          import json, os, urllib.request, urllib.error
-          key = os.environ.get("GROQ_API_KEY")
-          if not key:
-              raise SystemExit("Groq secret missing")
-          req = urllib.request.Request("https://api.groq.com/openai/v1/models", headers={"Authorization": "Bearer " + key})
-          try:
-              with urllib.request.urlopen(req, timeout=30) as response:
-                  payload = json.load(response)
-              configured = any(m.get("id") == os.environ.get("GROQ_MODEL") for m in payload.get("data", []))
-              print("Groq model list HTTP 200; configured model listed:", configured)
-              if not configured:
-                  raise SystemExit("Configured model unavailable")
-          except urllib.error.HTTPError as error:
-              print("Groq model list HTTP", error.code)
-              raise SystemExit(1) from None
-          except (urllib.error.URLError, TimeoutError, ValueError):
-              raise SystemExit("Groq model list network or response error") from None
-          PY
+        run: python3 -m pip install --quiet groq==1.7.0
       - name: Groq fixed public test
         if: inputs.provider == 'groq'
         env:
           GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
-          GROQ_MODEL: ${{ vars.GROQ_MODEL }}
-        run: |
-          printf 'Return the word OK only.' > /tmp/public-prompt.txt
-          python3 -m minaaihub groq --model "$GROQ_MODEL" --prompt-file /tmp/public-prompt.txt >/tmp/groq-result.json
-          python3 -c 'import json; r=json.load(open("/tmp/groq-result.json")); print("Groq response received:", bool(r["answer"]))'
+          GROQ_MODEL: openai/gpt-oss-120b
+        run: python3 -m minaaihub.groq_sdk
       - name: Install previously validated Kaggle CLI
         if: inputs.provider == 'kaggle' || github.event_name == 'push'
         run: python3 -m pip install --quiet kaggle==2.2.5 six
