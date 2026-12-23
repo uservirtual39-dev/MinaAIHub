@@ -1,5 +1,9 @@
 name: Public integration smoke
 on:
+  push:
+    branches: [main]
+    paths:
+      - 'checks/kaggle-auth.txt'
   workflow_dispatch:
     inputs:
       provider:
@@ -56,10 +60,10 @@ jobs:
           python3 -m minaaihub groq --model "$GROQ_MODEL" --prompt-file /tmp/public-prompt.txt >/tmp/groq-result.json
           python3 -c 'import json; r=json.load(open("/tmp/groq-result.json")); print("Groq response received:", bool(r["answer"]))'
       - name: Install previously validated Kaggle CLI
-        if: inputs.provider == 'kaggle'
+        if: inputs.provider == 'kaggle' || github.event_name == 'push'
         run: python3 -m pip install --quiet kaggle==2.2.5 six
       - name: Kaggle read-only authentication check
-        if: inputs.provider == 'kaggle'
+        if: inputs.provider == 'kaggle' || github.event_name == 'push'
         env:
           KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}
           KAGGLE_KERNEL: ${{ vars.KAGGLE_KERNEL }}
