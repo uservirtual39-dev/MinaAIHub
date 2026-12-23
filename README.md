@@ -88,3 +88,7 @@ Nine-provider, opt-in authentication checks without generation, search, scraping
 ## Single-manager orchestration
 
 ChatGPT is the primary manager and Gemini is the standby; Groq, Instinct and other services are workers selected only when needed. The offline state machine enforces one active manager, explicit handoff, preserved task/job metadata and stale-manager fencing. The fixed synthetic smoke is `python3 -m minaaihub.orchestrator`. A private cloud runtime, authenticated manager switch, quota guard and live worker dispatch remain pending. See [architecture and implementation gates](docs/single-manager.md).
+
+## Cloud control plane MVP (deployment optional)
+
+See [cloud control plane](docs/cloud-control-plane.md) for a bounded Slack/D1 Worker, a read-only existing-token permissions preflight, and the explicit free-plan deployment workflow. Source and deterministic tests are public; live deployment and Slack configuration are separate actions. No production task content belongs in this repository.

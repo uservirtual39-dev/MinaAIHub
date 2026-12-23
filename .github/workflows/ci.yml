@@ -4,6 +4,7 @@ on:
     branches: [main]
     paths:
       - 'minaaihub/**'
+      - 'cloud/**'
       - 'tests/**'
       - 'skills/**'
       - 'vendor/**'
@@ -11,6 +12,7 @@ on:
   pull_request:
     paths:
       - 'minaaihub/**'
+      - 'cloud/**'
       - 'tests/**'
       - 'skills/**'
       - 'vendor/**'
@@ -36,6 +38,8 @@ jobs:
           python3 -m minaaihub smoke > results/result.json
           cat results/result.json
           python3 -m minaaihub.orchestrator
+          node --test cloud/worker.test.mjs
+          python3 -m py_compile cloud/deploy.py cloud/preflight.py
       - uses: actions/upload-artifact@v4
         with:
           name: public-python-smoke

@@ -1,0 +1,22 @@
+name: Cloudflare permissions preflight
+on:
+  push:
+    branches: [main]
+    paths: ['checks/cloudflare-preflight.txt']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  preflight:
+    if: github.ref == 'refs/heads/main' && github.repository == 'uservirtual39-dev/MinaAIHub'
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Check existing token scopes (read-only)
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: python3 cloud/preflight.py

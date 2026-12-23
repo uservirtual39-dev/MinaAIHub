@@ -1,0 +1,37 @@
+name: Deploy MinaAIHub cloud MVP
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['checks/cloud-deploy-request.txt']
+permissions:
+  contents: read
+concurrency:
+  group: minaaihub-cloud-deploy
+  cancel-in-progress: false
+jobs:
+  deploy:
+    if: github.ref == 'refs/heads/main' && github.repository == 'uservirtual39-dev/MinaAIHub'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Validate before deployment
+        run: |
+          python3 -m unittest discover -s tests -v
+          node --test cloud/worker.test.mjs
+      - name: Deploy fixed project resources only (explicit free-plan approval)
+        env:
+          HUB_FREE_DEPLOY_APPROVED: ${{ vars.HUB_FREE_DEPLOY_APPROVED }}
+          CLOUDFLARE_DEPLOY_TOKEN: ${{ secrets.CLOUDFLARE_DEPLOY_TOKEN || secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          SLACK_BOT_TOKEN: ${{ secrets.SLACK_BOT_TOKEN }}
+          SLACK_SIGNING_SECRET: ${{ secrets.SLACK_SIGNING_SECRET }}
+          SLACK_CHANNEL_ID: ${{ secrets.SLACK_CHANNEL_ID }}
+          SLACK_OWNER_ID: ${{ secrets.SLACK_OWNER_ID }}
+          INSTINCT_USER_ID: ${{ secrets.INSTINCT_USER_ID }}
+          GEMINI_API_KEY: ${{ secrets.Gemini_API_KEY }}
+          GEMINI_FREE_CONFIRMED: ${{ vars.GEMINI_FREE_CONFIRMED }}
+        run: python3 cloud/deploy.py
