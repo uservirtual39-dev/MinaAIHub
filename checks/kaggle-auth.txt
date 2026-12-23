@@ -1,0 +1,2 @@
+Explicit read-only Kaggle integration check requested 2026-12-23.
+No notebook execution, no dataset download, no private metadata output.
