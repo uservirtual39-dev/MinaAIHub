@@ -55,14 +55,34 @@ jobs:
           printf 'Return the word OK only.' > /tmp/public-prompt.txt
           python3 -m minaaihub groq --model "$GROQ_MODEL" --prompt-file /tmp/public-prompt.txt >/tmp/groq-result.json
           python3 -c 'import json; r=json.load(open("/tmp/groq-result.json")); print("Groq response received:", bool(r["answer"]))'
-      - name: Install official Kaggle CLI
+      - name: Install previously validated Kaggle CLI
         if: inputs.provider == 'kaggle'
-        run: python3 -m pip install kaggle
-      - name: Kaggle read-only status check
+        run: python3 -m pip install --quiet kaggle==2.2.5 six
+      - name: Kaggle read-only authentication check
         if: inputs.provider == 'kaggle'
         env:
           KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}
           KAGGLE_KERNEL: ${{ vars.KAGGLE_KERNEL }}
         run: |
-          python3 -m minaaihub kaggle-status --kernel "$KAGGLE_KERNEL" >/tmp/kaggle-status.json
-          echo 'Kaggle status request succeeded'
+          python3 - <<'PY'
+          import os, subprocess, re
+          if not os.environ.get("KAGGLE_API_TOKEN", "").strip():
+              raise SystemExit("Kaggle secret missing")
+          def check(args, label):
+              try:
+                  result = subprocess.run(args, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, timeout=90)
+              except subprocess.TimeoutExpired:
+                  raise SystemExit(label + ": request timed out") from None
+              if result.returncode:
+                  # Never log raw CLI output, token, account, dataset or notebook names.
+                  codes = re.findall(r"\b(?:401|403|404|429|500|503)\b", result.stderr)
+                  print(label + ": failed", "HTTP " + codes[0] if codes else "exit " + str(result.returncode))
+                  raise SystemExit(1)
+              print(label + ": succeeded")
+          check(["kaggle", "kernels", "list", "--mine"], "Kaggle authentication and read-only access")
+          kernel = os.environ.get("KAGGLE_KERNEL", "")
+          if kernel:
+              if not re.fullmatch(r"[a-zA-Z0-9_-]+/[a-zA-Z0-9_-]+", kernel):
+                  raise SystemExit("Invalid public sample identifier")
+              check(["kaggle", "kernels", "status", kernel], "Kaggle optional public sample status")
+          PY
