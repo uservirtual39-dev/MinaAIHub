@@ -1,0 +1,2 @@
+# Working rules
+Treat this repository and all its logs and artifacts as public. Never commit real secrets, account information, proprietary strategies or private datasets. Keep unrelated projects untouched. Read README and the matching skill. Use bounded, deterministic tests for this software in GitHub Actions; use authorized external computing for heavy research. Never run code from issues or model responses automatically. Report actual test status, provider status and any limitations. Keep external API calls opt-in and do not print raw credentials or private responses.

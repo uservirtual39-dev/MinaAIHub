@@ -1,0 +1,43 @@
+name: Public integration smoke
+on:
+  workflow_dispatch:
+    inputs:
+      provider:
+        description: Integration to verify (public fixed sample only)
+        type: choice
+        options: [groq, kaggle]
+        required: true
+permissions:
+  contents: read
+concurrency:
+  group: provider-smoke
+  cancel-in-progress: false
+jobs:
+  smoke:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Groq fixed public test
+        if: inputs.provider == 'groq'
+        env:
+          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+          GROQ_MODEL: ${{ vars.GROQ_MODEL }}
+        run: |
+          printf 'Return the word OK only.' > /tmp/public-prompt.txt
+          python3 -m minaaihub groq --model "$GROQ_MODEL" --prompt-file /tmp/public-prompt.txt >/tmp/groq-result.json
+          python3 -c 'import json; r=json.load(open("/tmp/groq-result.json")); print("Groq response received:", bool(r["answer"]))'
+      - name: Install official Kaggle CLI
+        if: inputs.provider == 'kaggle'
+        run: python3 -m pip install kaggle
+      - name: Kaggle read-only status check
+        if: inputs.provider == 'kaggle'
+        env:
+          KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}
+          KAGGLE_KERNEL: ${{ vars.KAGGLE_KERNEL }}
+        run: |
+          python3 -m minaaihub kaggle-status --kernel "$KAGGLE_KERNEL" >/tmp/kaggle-status.json
+          echo 'Kaggle status request succeeded'

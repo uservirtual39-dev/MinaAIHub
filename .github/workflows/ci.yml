@@ -1,0 +1,38 @@
+name: MinaAIHub CI
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'minaaihub/**'
+      - 'tests/**'
+      - '.github/workflows/ci.yml'
+  pull_request:
+    paths:
+      - 'minaaihub/**'
+      - 'tests/**'
+      - '.github/workflows/ci.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Run unit tests and public smoke sample
+        run: |
+          python3 -m unittest discover -s tests -v
+          mkdir -p results
+          python3 -m minaaihub smoke > results/result.json
+          cat results/result.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: public-python-smoke
+          path: results/result.json
+          retention-days: 3

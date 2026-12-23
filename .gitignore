@@ -1,0 +1,8 @@
+__pycache__/
+*.pyc
+.env
+.env.*
+kaggle.json
+access_token
+results/
+private/

@@ -1,2 +1,42 @@
 # MinaAIHub
-Auditable Python integration project for ChatGPT-guided development, Groq and Kaggle.
+
+A public, independent, minimal integration project for ChatGPT-guided development and research workflows. It does not reference or modify other repositories. GitHub-hosted Actions validate this project's software with bounded unit tests and synthetic smoke samples; they are not a general-purpose compute service or a way to circumvent provider quotas.
+
+## Quick start
+Python 3.10+; core tests have no external Python dependencies.
+```sh
+python3 -m unittest discover -s tests -v
+python3 -m minaaihub smoke
+```
+CI returns a public JSON artifact, `public-python-smoke`, with count=5 and mean=6.
+
+## Optional external adapters
+Run locally or on a separately authorized research environment. Never log secrets or use private prompts/datasets in this public repository.
+- Groq: set `GROQ_API_KEY` securely in the local environment, choose a currently supported model from https://console.groq.com/docs/models and save a prompt outside the repo.
+  `python3 -m minaaihub groq --model MODEL --prompt-file /path/to/prompt.txt`
+- Kaggle: install the official CLI (`python3 -m pip install kaggle`); configure authentication per https://github.com/Kaggle/kaggle-cli. Use `python3 -m minaaihub kaggle-status --kernel owner/slug` and `python3 -m minaaihub kaggle-output --kernel owner/slug --output /private/path`.
+- To prepare a private Kaggle notebook without running it: copy `examples/kaggle` to a private directory; rename metadata example to `kernel-metadata.json`, replace the placeholder ID with your own new kernel slug; inspect privacy settings, then use `kaggle kernels push -p /private/example --no-run`. Remove `--no-run` only after quota and execution approval. Kaggle has independent limits.
+
+## GitHub settings (optional)
+Add only dedicated, scoped secrets under Settings → Secrets and variables → Actions:
+- `GROQ_API_KEY` and repository variable `GROQ_MODEL`.
+- `KAGGLE_API_TOKEN` and repository variable `KAGGLE_KERNEL` (a public sample identifier, not a confidential name).
+Manual workflow **Public integration smoke** checks one provider at a time using a fixed public prompt or a read-only Kaggle status call; no outputs are published other than success/failure. Do not use real private data. Rotate dedicated credentials and review all code changes, especially workflows. No secrets run on PRs. Keep main protected and restrict write access. Do not accept unreviewed code changes or run secret-bearing workflows from untrusted branches.
+
+## Control from ChatGPT
+1. Ask ChatGPT to read this README and relevant files in `skills/` with the GitHub connector.
+2. Ask for a reviewed code change or test. Pushes changing the implementation/tests on main run CI. Read workflow job logs and artifacts with the connector.
+3. Manual integrations require a workflow-dispatch capability or running the workflow on GitHub's Actions tab. If the connector cannot dispatch, report that limitation; do not claim completion.
+4. External research jobs should run on an authorized compute environment (e.g. Kaggle), not on public GitHub Actions as unrelated general compute.
+
+## Constraints
+Standard GitHub-hosted public runners are free, but GitHub imposes time, concurrency, storage and acceptable-use restrictions. External API quotas and costs remain separate. All source, logs and artifacts here should be treated as public.
+Official references:
+- https://docs.github.com/en/actions/concepts/billing-and-usage
+- https://docs.github.com/en/actions/reference/limits
+- https://docs.github.com/en/site-policy/github-terms/github-terms-for-additional-products-and-features
+- https://github.com/Kaggle/kaggle-cli
+- https://console.groq.com/docs/openai
+
+## Verification
+Unit tests exercise the local smoke and mocked provider calls. Live provider checks require user-configured credentials and are not proven by mocks. CI artifacts use 3-day retention.
