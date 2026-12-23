@@ -73,3 +73,25 @@ Official references:
 - https://developers.cloudflare.com/workers/platform/infrastructure-as-code/
 - https://docs.slack.dev/authentication/verifying-requests-from-slack/
 - https://ai.google.dev/gemini-api/docs/pricing
+
+
+## Smart router (v1)
+
+Owner-only Slack commands, in the configured channel:
+
+- `@MinaAIHub route job1 بحث مصادر` — deterministic bilingual plan; no provider calls.
+- `@MinaAIHub calc job2 multiply 19 23` — bounded integer arithmetic, no AI.
+- `@MinaAIHub work job3 translate-en public مرحبا` — explicitly public/non-sensitive text only; optional Workers AI binding `AI` and `CF_AI_FREE_CONFIRMED=yes` on Workers Free. One fixed Llama 3.1 8B call with 256 output tokens max, at most 3 attempts per UTC day. Never enables billing, retries or fallback. Do not submit secrets or private data.
+- `@MinaAIHub router-status` — count and configured AI availability.
+
+The private D1 table is lazily initialized only for authenticated owner events.
+It reserves jobs atomically, checks the manager epoch, caches deterministic results
+and AI results by ID/fingerprint, rejects conflicting IDs, and leaves ambiguous or
+failed dispatches non-retryable. At most 100 cache rows; this is intentionally a
+small bounded MVP, not an unbounded service. There is no automated pruning yet.
+The planner proposes a single worker (or manager review on ambiguous/mixed work).
+Provider routes other than bounded Cloudflare AI are recommendations only, not
+automatic dispatch. No secret or private API input is written to this public repository.
+The output cap is a proposed budget, not an estimate of actual billed tokens.
+The optional AI binding and attestation must be configured independently in the
+Dashboard; existing API deployment workflow does not automatically enable them.
