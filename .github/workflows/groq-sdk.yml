@@ -24,5 +24,5 @@ jobs:
       - name: Test official Groq SDK
         env:
           GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
-          GROQ_MODEL: ${{ vars.GROQ_MODEL }}
+          GROQ_MODEL: openai/gpt-oss-120b
         run: python3 -m minaaihub.groq_sdk
