@@ -1,1 +1,1 @@
-Curated skill engine v1: bounded reasoning budget and safe diagnostics retry.
+Curated skill engine v1: validate equivalent numeric output formats.

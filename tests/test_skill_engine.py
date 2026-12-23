@@ -39,6 +39,9 @@ class SkillsTests(unittest.TestCase):
     @patch("minaaihub.skill_engine.request", return_value={"model": e.MODEL, "answer":"MEAN=6"})
     def test_synthetic(self, call):
         self.assertEqual(e.smoke(), 0)
+    @patch("minaaihub.skill_engine.request", return_value={"model": e.MODEL, "answer":"Mean = 6.0"})
+    def test_synthetic_decimal_answer(self, call):
+        self.assertEqual(e.smoke(), 0)
     @patch("minaaihub.skill_engine.request", return_value={"model": e.MODEL, "answer":"wrong"})
     def test_synthetic_wrong_answer(self, call):
         self.assertEqual(e.smoke(), 1)
