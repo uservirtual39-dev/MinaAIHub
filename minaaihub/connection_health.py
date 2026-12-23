@@ -123,12 +123,28 @@ def probe_kaggle(key):
     # Fresh config, token only, fixed one-page read-only command. No output retained.
     try:
         with tempfile.TemporaryDirectory() as home:
-            env = {"PATH": os.environ.get("PATH", os.defpath), "HOME": home,
-                   "KAGGLE_CONFIG_DIR": home, "KAGGLE_API_TOKEN": key}
-            result = subprocess.run(["kaggle", "kernels", "list", "--mine", "--page-size", "1"],
+            env = {name: os.environ[name] for name in
+                   ("PATH", "USER", "LOGNAME", "LANG", "LC_ALL", "SSL_CERT_FILE", "SSL_CERT_DIR",
+                    "REQUESTS_CA_BUNDLE", "LD_LIBRARY_PATH", "HOME") if name in os.environ}
+            env.setdefault("PATH", os.defpath)
+            env.setdefault("HOME", home)
+            env.update(KAGGLE_CONFIG_DIR=home, KAGGLE_API_TOKEN=key)
+            result = subprocess.run(["kaggle", "kernels", "list", "--mine"],
                                     env=env, stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL,
-                                    stderr=subprocess.DEVNULL, timeout=45, check=False)
-        return ("authenticated" if result.returncode == 0 else "cli_failed"), None
+                                    stderr=subprocess.PIPE, timeout=45, check=False)
+        if result.returncode == 0:
+            return "authenticated", None
+        # Classify only allowlisted markers. Never print or retain the raw stderr.
+        err = result.stderr or b""
+        match = re.search(rb"\b(401|402|403|404|429|500|503)\b", err)
+        if match:
+            code = int(match.group(1))
+            return http_status(code), code
+        if b"unrecognized arguments" in err or b"invalid choice" in err:
+            return "cli_argument_error", None
+        if b"ModuleNotFoundError" in err or b"ImportError" in err:
+            return "dependency_missing", None
+        return "cli_failed", None
     except FileNotFoundError:
         return "dependency_missing", None
     except subprocess.TimeoutExpired:

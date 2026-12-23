@@ -104,13 +104,16 @@ class HealthTests(unittest.TestCase):
         run.return_value.returncode = 0
         self.assertEqual(h.probe_kaggle("fake"), ("authenticated", None))
         args, kwargs = run.call_args
-        self.assertEqual(args[0], ["kaggle", "kernels", "list", "--mine", "--page-size", "1"])
+        self.assertEqual(args[0], ["kaggle", "kernels", "list", "--mine"])
         self.assertEqual(kwargs["stdout"], h.subprocess.DEVNULL)
-        self.assertEqual(kwargs["stderr"], h.subprocess.DEVNULL)
+        self.assertEqual(kwargs["stderr"], h.subprocess.PIPE)
         self.assertEqual(kwargs["timeout"], 45)
         self.assertNotIn("GROQ_API_KEY", kwargs["env"])
         run.return_value.returncode = 1
+        run.return_value.stderr = b"private diagnostic text"
         self.assertEqual(h.probe_kaggle("fake"), ("cli_failed", None))
+        run.return_value.stderr = b"403 private diagnostic text"
+        self.assertEqual(h.probe_kaggle("fake"), ("forbidden_or_edge_block", 403))
 
     @patch.object(h, "probe_groq", return_value=("authenticated", 200))
     def test_groq_routes_to_sdk_probe(self, probe):

@@ -33,7 +33,7 @@ name was unavailable to that step, not necessarily that no credential exists els
 | Groq | GROQ_API_KEY | [SDK models.list](https://console.groq.com/docs/api-reference), no completion |
 | Gemini | Gemini_API_KEY | [GET /v1beta/models](https://ai.google.dev/api/models), page size 1; mapped to GEMINI_API_KEY |
 | Mistral | Mistral_API_TOKEN | [GET /v1/models](https://docs.mistral.ai/api/endpoint/models), mapped to MISTRAL_API_KEY |
-| Kaggle | KAGGLE_API_TOKEN | [CLI kernels list --mine --page-size 1](https://github.com/Kaggle/kaggle-cli/blob/main/docs/kernels.md), no GPU/CPU job |
+| Kaggle | KAGGLE_API_TOKEN | [CLI kernels list --mine](https://github.com/Kaggle/kaggle-cli/blob/main/docs/kernels.md), no GPU/CPU job |
 
 Use dedicated scoped credentials. Do not send keys through chat or commit them.
 Cloudflare account IDs are treated as confidential and validated as 32 hex digits.
@@ -49,14 +49,14 @@ An active user-token result without an account ID is partial verification only.
 - billing_required / rate_limited: stop; do not upgrade or retry automatically.
 - redirect_blocked / provider_error / unexpected_http / unverified_response / network_error:
   inconclusive; inspect only sanitized status and official documentation.
-- cli_failed / sdk_error / dependency_missing / timeout / internal_error / network_or_cli_error:
-  inconclusive. Kaggle CLI suppresses both output streams and does not expose HTTP status.
+- cli_failed / cli_argument_error / sdk_error / dependency_missing / timeout / internal_error / network_or_cli_error:
+  inconclusive. Kaggle CLI discards stdout and captures stderr only for fixed status classification; no raw output is logged.
 - present_not_tested: presence-only mode; no request made.
 
 Direct REST calls use verified HTTPS, no redirects, no retries, 15-second socket timeout and
 1 MiB body cap. Groq uses the existing approved SDK version, no retries or redirect following.
 Kaggle invokes the existing approved CLI version once with 45-second subprocess timeout and
-a temporary config directory; its internal request behavior is up to that CLI.
+a temporary config directory; it uses the previously verified default single-page listing (20 items). Its internal request behavior is up to that CLI.
 Neither SDK response bodies nor CLI output are printed. A Cloudflare metadata success does
 not prove inference scope. No quota/plan data is retained, no autonomous provider selection.
 If pricing or endpoint policy changes, review the allowlist before running again.
