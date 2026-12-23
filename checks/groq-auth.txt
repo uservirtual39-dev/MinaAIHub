@@ -1,1 +1,1 @@
-Curated skill engine v1 synthetic verification (2026-12-23).
+Curated skill engine v1: bounded reasoning budget and safe diagnostics retry.

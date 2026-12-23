@@ -57,13 +57,22 @@ def review(task, selected=None, *, consent=False):
     if not consent:
         raise ValueError("External API call requires consent")
     skills, prompt = build_prompt(task, selected)
-    result = request(MODEL, prompt)
+    result = request(MODEL, prompt, max_tokens=1024, low_reasoning=True)
     return {"skills": skills, "model": result["model"], "answer": result["answer"],
             "status": "advisory_only"}
 
 def smoke():
     task = "Synthetic verification: the values are 2, 4, 6, 8, 10. Compute their mean. Return exactly MEAN= followed by the computed number, with no other text."
-    result = review(task, consent=True)
+    try:
+        result = review(task, consent=True)
+    except RuntimeError as exc:
+        # The adapter emits a fixed safe error taxonomy; allow only known values.
+        message = str(exc)
+        if re.fullmatch(r'Groq (?:model list|completion) HTTP [0-9]{3}; category=(?:edge_client_restriction|edge_access_denied|edge_forbidden|model_error|provider_json_error|unclassified)', message) or message in {"Groq returned an empty completion", "Groq completion connection error", "Groq completion API error"}:
+            print(message)
+        else:
+            print("Groq skill test failed (details withheld)")
+        return 1
     answer = result["answer"].strip()
     valid = answer.upper() == "MEAN=6"
     print("Skill routing and Groq synthetic answer match:", valid)

@@ -34,9 +34,13 @@ def _client():
         raise RuntimeError("Install groq SDK first") from None
     return Groq(api_key=key, base_url="https://api.groq.com", timeout=30.0, max_retries=0)
 
-def request(model, prompt, check_models=False):
+def request(model, prompt, check_models=False, *, max_tokens=256, low_reasoning=False):
     if not model or len(model) > 128 or not prompt or len(prompt) > 8000:
         raise ValueError("Specify a valid model and prompt")
+    if not isinstance(max_tokens, int) or not 1 <= max_tokens <= 1024:
+        raise ValueError("Invalid completion budget")
+    if low_reasoning and model not in {"openai/gpt-oss-120b", "openai/gpt-oss-20b"}:
+        raise ValueError("Unsupported reasoning option")
     client = _client()
     from groq import APIStatusError, APIConnectionError, APIError
     phase = "model list" if check_models else "completion"
@@ -49,7 +53,8 @@ def request(model, prompt, check_models=False):
             phase = "completion"
         result = client.chat.completions.create(
             model=model, messages=[{"role": "user", "content": prompt}],
-            max_completion_tokens=256,
+            max_completion_tokens=max_tokens,
+            **({"reasoning_effort": "low"} if low_reasoning else {}),
         )
         answer = result.choices[0].message.content
         if not answer:

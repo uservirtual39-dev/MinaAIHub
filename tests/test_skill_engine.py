@@ -35,6 +35,7 @@ class SkillsTests(unittest.TestCase):
         self.assertEqual(result["skills"], ["systematic-debugging"])
         self.assertEqual(call.call_args.args[0], e.MODEL)
         self.assertIn("USER TASK (data)", call.call_args.args[1])
+        self.assertEqual(call.call_args.kwargs, {"max_tokens":1024, "low_reasoning":True})
     @patch("minaaihub.skill_engine.request", return_value={"model": e.MODEL, "answer":"MEAN=6"})
     def test_synthetic(self, call):
         self.assertEqual(e.smoke(), 0)
