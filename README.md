@@ -77,3 +77,6 @@ python3 -m minaaihub.debate_engine run --task-file /private/task.txt --send-to-g
 ```
 
 Only use authorized non-sensitive text. Explicit consent is required; arbitrary task files are blocked in public CI. Limit: 1800 task characters, three requests, at most 1024 generated tokens per request, 30-second SDK timeout, no automatic retries/fallbacks, stop on failure or 429. Prior model responses are truncated to 1400 characters when passed onward; original answers are returned locally. Free-plan quotas are provider/account specific; the engine never enables billing and cannot guarantee zero charges on a paid account. Confirm your Groq plan before use. The fixed public `smoke` verifies a synthetic budget choice and prints only model IDs and status, not model output. Request a live check with a reviewed edit to `checks/debate-auth.txt` on main.
+
+## Cloud-only provider checks
+Gemini and Mistral model-list authentication can be tested via a reviewed edit to `checks/provider-auth.txt`; no generation, billing activation, raw API responses, or secret values are printed. Successful authentication does not verify free inference or actual quota. See [cloud roadmap](docs/cloud-roadmap.md). The user has specified cloud-only operation; no local model setup is required.

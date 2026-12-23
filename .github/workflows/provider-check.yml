@@ -1,0 +1,33 @@
+name: Gemini and Mistral read-only check
+on:
+  push:
+    branches: [main]
+    paths: ['checks/provider-auth.txt']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  gemini:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: List Gemini models without generation
+        env:
+          GEMINI_API_KEY: ${{ secrets.Gemini_API_KEY }}
+        run: python3 -m minaaihub.provider_check gemini
+  mistral:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: List Mistral models without generation
+        env:
+          MISTRAL_API_KEY: ${{ secrets.Mistral_API_TOKEN }}
+        run: python3 -m minaaihub.provider_check mistral
