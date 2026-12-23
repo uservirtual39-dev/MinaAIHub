@@ -26,3 +26,7 @@ jobs:
           GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
           GROQ_MODEL: openai/gpt-oss-120b
         run: python3 -m minaaihub.groq_sdk
+      - name: Test curated skill with fixed synthetic calculation
+        env:
+          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+        run: python3 -m minaaihub.skill_engine smoke

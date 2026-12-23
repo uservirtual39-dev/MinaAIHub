@@ -1,2 +1,1 @@
-Explicit Groq SDK check with GPT-OSS 120B confirmed in Playground, 2026-12-23.
-Fixed public prompt only; no private output.
+Curated skill engine v1 synthetic verification (2026-12-23).

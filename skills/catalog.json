@@ -1,0 +1,90 @@
+{
+  "verification-before-completion": [
+    "verify",
+    "verification",
+    "complete",
+    "passed",
+    "تحقق",
+    "تأكد",
+    "نجح"
+  ],
+  "systematic-debugging": [
+    "debug",
+    "error",
+    "bug",
+    "fail",
+    "403",
+    "429",
+    "خطأ",
+    "مشكلة",
+    "عطل",
+    "مش شغال"
+  ],
+  "writing-plans": [
+    "plan",
+    "design",
+    "roadmap",
+    "implement",
+    "خطة",
+    "تطوير",
+    "هنطور",
+    "تصميم"
+  ],
+  "statistical-analysis": [
+    "statistical",
+    "statistics",
+    "hypothesis",
+    "regression",
+    "backtest",
+    "احصاء",
+    "إحصاء",
+    "فرضية",
+    "استراتيجية",
+    "باك تست"
+  ],
+  "exploratory-data-analysis": [
+    "eda",
+    "dataset",
+    "missing",
+    "leakage",
+    "data analysis",
+    "تحليل البيانات",
+    "بيانات",
+    "تسرب",
+    "داتا"
+  ],
+  "groq-review": [
+    "groq",
+    "model",
+    "review",
+    "جروك",
+    "مراجعة"
+  ],
+  "independent-review": [
+    "review",
+    "audit",
+    "security",
+    "مراجعة",
+    "أمان"
+  ],
+  "kaggle-research": [
+    "kaggle",
+    "notebook",
+    "كاجيل",
+    "كاجل"
+  ],
+  "project-continuity": [
+    "continue",
+    "resume",
+    "memory",
+    "كمل",
+    "ذاكرة"
+  ],
+  "python-validation": [
+    "python",
+    "test",
+    "unit test",
+    "بايثون",
+    "اختبار"
+  ]
+}

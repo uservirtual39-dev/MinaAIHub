@@ -42,3 +42,13 @@ The dedicated **Groq official SDK integration check** workflow can be requested 
 
 ## Verification
 Unit tests exercise the local smoke and mocked provider calls. Live provider checks require user-configured credentials and are not proven by mocks. CI artifacts use 3-day retention.
+
+## Skills engine (v1)
+Ten curated skills, including five adaptations from pinned MIT-licensed upstream documentation. See [provenance and unmodified reference snapshots](vendor/SOURCES.md). The engine uses deterministic English/Arabic keyword routing, selects up to two skills, and defaults to independent review. It does not launch tools, execute model responses, install upstream scripts, or run autonomous jobs.
+
+```sh
+python3 -m minaaihub.skill_engine list
+python3 -m minaaihub.skill_engine route --task-file /private/task.txt
+python3 -m minaaihub.skill_engine review --task-file /private/task.txt --send-to-groq
+```
+Review sends the entire task and selected short guidance to the validated Groq model; only send authorized non-sensitive content. Optional `--skill NAME` overrides routing (repeat at most twice). Arbitrary task CLI is disabled in public GitHub Actions. The live Groq workflow tests a fixed synthetic calculation and prints only a pass/fail status. No automatic retries, fallback providers or paid activation. The model output is advisory, not evidence of execution. Real Kaggle job execution and multi-model orchestration remain future phases.
