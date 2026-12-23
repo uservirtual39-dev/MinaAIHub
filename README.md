@@ -51,7 +51,7 @@ python3 -m minaaihub.skill_engine list
 python3 -m minaaihub.skill_engine route --task-file /private/task.txt
 python3 -m minaaihub.skill_engine review --task-file /private/task.txt --send-to-groq
 ```
-Review sends the entire task and selected short guidance to the validated Groq model; only send authorized non-sensitive content. Optional `--skill NAME` overrides routing (repeat at most twice). Arbitrary task CLI is disabled in public GitHub Actions. The live Groq workflow tests a fixed synthetic calculation and prints only a pass/fail status. No automatic retries, fallback providers or paid activation. The model output is advisory, not evidence of execution. Real Kaggle job execution and multi-model orchestration remain future phases.
+Review sends the entire task and selected short guidance to the validated Groq model; only send authorized non-sensitive content. Optional `--skill NAME` overrides routing (repeat at most twice). Arbitrary task CLI is disabled in public GitHub Actions. The live Groq workflow tests a fixed synthetic calculation and prints only a pass/fail status. No automatic retries, fallback providers or paid activation. The model output is advisory, not evidence of execution. Real Kaggle job execution remains a future phase. See the bounded debate engine below for multi-model review.
 
 ### Thinking and planning pack
 
@@ -67,3 +67,13 @@ Review sends the entire task and selected short guidance to the validated Groq m
 - Hypothesis generation: competing falsifiable explanations.
 
 Examples: `فكر معايا عاوز افكار` routes to brainstorming; `تخطيط استراتيجي وخارطة طريق` routes to strategic planning. Explicitly select two skills using `--skill brainstorming --skill critical-thinking` with the local review command. Routing is keyword-based, not semantic or multi-agent orchestration; an assistant may explicitly select skills for ambiguous tasks. No external provider is required to list, route, or validate prompts.
+
+## AI Debate Engine (v1)
+
+Three sequential Groq calls: GPT-OSS 20B proposes, Qwen 3.8 27B critiques, GPT-OSS 120B synthesizes. Each uses role-specific reviewed skills; later stages see bounded prior text and may disagree. No stage executes tools. Results are advisory, not verified facts or independent external evidence.
+
+```sh
+python3 -m minaaihub.debate_engine run --task-file /private/task.txt --send-to-groq
+```
+
+Only use authorized non-sensitive text. Explicit consent is required; arbitrary task files are blocked in public CI. Limit: 1800 task characters, three requests, at most 1024 generated tokens per request, 30-second SDK timeout, no automatic retries/fallbacks, stop on failure or 429. Prior model responses are truncated to 1400 characters when passed onward; original answers are returned locally. Free-plan quotas are provider/account specific; the engine never enables billing and cannot guarantee zero charges on a paid account. Confirm your Groq plan before use. The fixed public `smoke` verifies a synthetic budget choice and prints only model IDs and status, not model output. Request a live check with a reviewed edit to `checks/debate-auth.txt` on main.

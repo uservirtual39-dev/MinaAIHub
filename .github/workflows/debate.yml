@@ -1,0 +1,26 @@
+name: Groq debate integration check
+on:
+  push:
+    branches: [main]
+    paths: ['checks/debate-auth.txt']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: debate-smoke
+  cancel-in-progress: false
+jobs:
+  smoke:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Install pinned Groq SDK
+        run: python3 -m pip install --quiet groq==1.7.0
+      - name: Verify three-model debate on synthetic data
+        env:
+          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+        run: python3 -m minaaihub.debate_engine smoke
