@@ -1,5 +1,5 @@
-import io
-import json
+import sys
+from types import SimpleNamespace
 import os
 import unittest
 from unittest.mock import patch, MagicMock
@@ -16,13 +16,19 @@ class HubTests(unittest.TestCase):
                 groq("test-model", "public sample")
 
     def test_groq_mock(self):
-        payload = {"model": "test-model", "choices": [{"message": {"content": "OK"}}]}
-        with patch.dict(os.environ, {"GROQ_API_KEY": "test-placeholder"}), patch("minaaihub.__main__.urlopen") as call:
-            call.return_value.__enter__.return_value = io.BytesIO(json.dumps(payload).encode())
-            self.assertEqual(groq("test-model", "public sample")["answer"], "OK")
-            req = call.call_args.args[0]
-            self.assertEqual(req.full_url, "https://api.groq.com/openai/v1/chat/completions")
-            self.assertEqual(json.loads(req.data)["max_tokens"], 256)
+        from minaaihub.groq_sdk import request
+        client = MagicMock()
+        client.chat.completions.create.return_value = SimpleNamespace(
+            model="test-model", choices=[SimpleNamespace(message=SimpleNamespace(content="OK"))])
+        class FakeAPIError(Exception):
+            pass
+        sdk = SimpleNamespace(APIStatusError=FakeAPIError, APIConnectionError=FakeAPIError, APIError=FakeAPIError)
+        with patch.dict(os.environ, {"GROQ_API_KEY": "test-placeholder"}), patch.dict(sys.modules, {"groq": sdk}), patch("minaaihub.groq_sdk._client", return_value=client):
+            self.assertEqual(request("test-model", "public sample")["answer"], "OK")
+            args = client.chat.completions.create.call_args.kwargs
+            self.assertEqual(args["max_completion_tokens"], 256)
+            self.assertEqual(args["messages"][0]["content"], "public sample")
+            client.close.assert_called_once()
 
     def test_kaggle_status_args(self):
         self.assertEqual(kaggle_args("status", "owner/notebook"), ["kaggle", "kernels", "status", "owner/notebook"])
