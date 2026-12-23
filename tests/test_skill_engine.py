@@ -4,7 +4,7 @@ from minaaihub import skill_engine as e
 
 class SkillsTests(unittest.TestCase):
     def test_catalog(self):
-        self.assertEqual(len(e.catalog()), 10)
+        self.assertEqual(len(e.catalog()), 20)
         for name in e.catalog():
             self.assertIn("name: " + name, e.skill_text(name))
     def test_english_routing(self):
@@ -12,6 +12,28 @@ class SkillsTests(unittest.TestCase):
     def test_arabic_routing(self):
         self.assertIn("statistical-analysis", e.route("اختبار فرضية استراتيجية"))
         self.assertIn("exploratory-data-analysis", e.route("تحليل البيانات"))
+    def test_thinking_pack_routing(self):
+        cases = [
+            ("brainstorm ideas", "brainstorming"),
+            ("فكر معايا عاوز افكار", "brainstorming"),
+            ("first principles", "first-principles-thinking"),
+            ("تفكير نقدي ونقد الفكرة", "critical-thinking"),
+            ("systems thinking bottleneck", "systems-thinking"),
+            ("تخطيط استراتيجي وخارطة طريق", "strategic-planning"),
+            ("scenario planning", "scenario-planning"),
+            ("مقارنة البدائل واتخاذ القرار", "decision-matrix"),
+            ("تحليل المخاطر وأسباب الفشل", "premortem-risk-analysis"),
+            ("خطة بحث وتصميم تجربة", "research-planning"),
+            ("توليد فرضيات", "hypothesis-generation"),
+        ]
+        for task, expected in cases:
+            with self.subTest(task=task):
+                self.assertIn(expected, e.route(task))
+    def test_thinking_pack_pair(self):
+        selected, prompt = e.build_prompt("عصف ذهني ونقد الفكرة", ["brainstorming", "critical-thinking"])
+        self.assertEqual(selected, ["brainstorming", "critical-thinking"])
+        self.assertIn("Generate at least three distinct feasible approaches", prompt)
+        self.assertIn("strongest opposing view", prompt)
     def test_unknown(self):
         self.assertEqual(e.route("hello"), ["independent-review"])
     def test_invalid(self):

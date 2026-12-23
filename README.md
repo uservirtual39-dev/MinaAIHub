@@ -44,7 +44,7 @@ The dedicated **Groq official SDK integration check** workflow can be requested 
 Unit tests exercise the local smoke and mocked provider calls. Live provider checks require user-configured credentials and are not proven by mocks. CI artifacts use 3-day retention.
 
 ## Skills engine (v1)
-Ten curated skills, including five adaptations from pinned MIT-licensed upstream documentation. See [provenance and unmodified reference snapshots](vendor/SOURCES.md). The engine uses deterministic English/Arabic keyword routing, selects up to two skills, and defaults to independent review. It does not launch tools, execute model responses, install upstream scripts, or run autonomous jobs.
+Twenty curated skills, including six adaptations from pinned MIT-licensed upstream documentation. See [provenance and unmodified reference snapshots](vendor/SOURCES.md). The engine uses deterministic English/Arabic keyword routing, selects up to two skills, and defaults to independent review. It does not launch tools, execute model responses, install upstream scripts, or run autonomous jobs.
 
 ```sh
 python3 -m minaaihub.skill_engine list
@@ -52,3 +52,18 @@ python3 -m minaaihub.skill_engine route --task-file /private/task.txt
 python3 -m minaaihub.skill_engine review --task-file /private/task.txt --send-to-groq
 ```
 Review sends the entire task and selected short guidance to the validated Groq model; only send authorized non-sensitive content. Optional `--skill NAME` overrides routing (repeat at most twice). Arbitrary task CLI is disabled in public GitHub Actions. The live Groq workflow tests a fixed synthetic calculation and prints only a pass/fail status. No automatic retries, fallback providers or paid activation. The model output is advisory, not evidence of execution. Real Kaggle job execution and multi-model orchestration remain future phases.
+
+### Thinking and planning pack
+
+- Brainstorming: generate alternatives, clarify intent (adapted from Superpowers).
+- First principles: reconstruct solutions from fundamentals.
+- Critical thinking: examine assumptions, evidence and counterarguments.
+- Systems thinking: map dependencies and second-order impacts.
+- Strategic planning: milestones, dependencies and priorities.
+- Scenario planning: adverse/base/favorable futures and contingencies.
+- Decision matrix: explicit criteria, weights and sensitivity.
+- Premortem risk analysis: failure modes and safeguards.
+- Research planning: reproducible design, comparison and validation.
+- Hypothesis generation: competing falsifiable explanations.
+
+Examples: `فكر معايا عاوز افكار` routes to brainstorming; `تخطيط استراتيجي وخارطة طريق` routes to strategic planning. Explicitly select two skills using `--skill brainstorming --skill critical-thinking` with the local review command. Routing is keyword-based, not semantic or multi-agent orchestration; an assistant may explicitly select skills for ambiguous tasks. No external provider is required to list, route, or validate prompts.
