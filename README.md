@@ -80,3 +80,7 @@ Only use authorized non-sensitive text. Explicit consent is required; arbitrary 
 
 ## Cloud-only provider checks
 Gemini and Mistral model-list authentication can be tested via a reviewed edit to `checks/provider-auth.txt`; no generation, billing activation, raw API responses, or secret values are printed. Successful authentication does not verify free inference or actual quota. See [cloud roadmap](docs/cloud-roadmap.md). The user has specified cloud-only operation; no local model setup is required.
+
+## Connection Health Check
+
+Nine-provider, opt-in authentication checks without generation, search, scraping or notebook execution. Use the Connection Health Check workflow on main or a reviewed edit to `checks/connection-health.txt`. Results are sanitized diagnostics, not free-plan verification. See [setup, status meanings and provider documentation](docs/connection-health.md).

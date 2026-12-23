@@ -1,0 +1,61 @@
+name: Connection Health Check
+on:
+  push:
+    branches: [main]
+    paths: ['checks/connection-health.txt']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: connection-health
+  cancel-in-progress: false
+jobs:
+  health:
+    if: github.ref == 'refs/heads/main' && github.repository == 'uservirtual39-dev/MinaAIHub'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Verify offline tests before accessing credentials
+        run: python3 -m unittest discover -s tests -v
+      - name: Install existing project-approved SDK and CLI versions
+        run: python3 -m pip install --quiet groq==1.7.0 kaggle==2.2.5 six
+      - name: Check cloudflare (metadata only)
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: python3 -m minaaihub.connection_health cloudflare --live
+      - name: Check tavily (metadata only)
+        env:
+          TAVILY_API_KEY: ${{ secrets.TAVILY_API_KEY }}
+        run: python3 -m minaaihub.connection_health tavily --live
+      - name: Check openrouter (metadata only)
+        env:
+          OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
+        run: python3 -m minaaihub.connection_health openrouter --live
+      - name: Check firecrawl (metadata only)
+        env:
+          FIRECRAWL_API_KEY: ${{ secrets.FIRECRAWL_API_KEY }}
+        run: python3 -m minaaihub.connection_health firecrawl --live
+      - name: Check huggingface (metadata only)
+        env:
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
+        run: python3 -m minaaihub.connection_health huggingface --live
+      - name: Check groq (metadata only)
+        env:
+          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+        run: python3 -m minaaihub.connection_health groq --live
+      - name: Check gemini (metadata only)
+        env:
+          GEMINI_API_KEY: ${{ secrets.Gemini_API_KEY }}
+        run: python3 -m minaaihub.connection_health gemini --live
+      - name: Check mistral (metadata only)
+        env:
+          MISTRAL_API_KEY: ${{ secrets.Mistral_API_TOKEN }}
+        run: python3 -m minaaihub.connection_health mistral --live
+      - name: Check kaggle (metadata only)
+        env:
+          KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}
+        run: python3 -m minaaihub.connection_health kaggle --live

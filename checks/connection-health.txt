@@ -1,0 +1,1 @@
+Initial approved read-only connection health check; no executable input.
