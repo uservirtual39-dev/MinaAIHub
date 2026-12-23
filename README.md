@@ -92,3 +92,7 @@ ChatGPT is the primary manager and Gemini is the standby; Groq, Instinct and oth
 ## Cloud control plane MVP (deployment optional)
 
 See [cloud control plane](docs/cloud-control-plane.md) for a bounded Slack/D1 Worker, a read-only existing-token permissions preflight, and the explicit free-plan deployment workflow. Source and deterministic tests are public; live deployment and Slack configuration are separate actions. No production task content belongs in this repository.
+
+## Smart router (v1)
+
+Owner-authenticated Slack route, bounded arithmetic, result cache, and limited optional Cloudflare AI text work. No automatic external dispatch for other provider routes. See [commands and limits](docs/cloud-control-plane.md#smart-router-v1).
