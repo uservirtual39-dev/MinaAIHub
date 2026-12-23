@@ -84,3 +84,7 @@ Gemini and Mistral model-list authentication can be tested via a reviewed edit t
 ## Connection Health Check
 
 Nine-provider, opt-in authentication checks without generation, search, scraping or notebook execution. Use the Connection Health Check workflow on main or a reviewed edit to `checks/connection-health.txt`. Results are sanitized diagnostics, not free-plan verification. See [setup, status meanings and provider documentation](docs/connection-health.md).
+
+## Single-manager orchestration
+
+ChatGPT is the primary manager and Gemini is the standby; Groq, Instinct and other services are workers selected only when needed. The offline state machine enforces one active manager, explicit handoff, preserved task/job metadata and stale-manager fencing. The fixed synthetic smoke is `python3 -m minaaihub.orchestrator`. A private cloud runtime, authenticated manager switch, quota guard and live worker dispatch remain pending. See [architecture and implementation gates](docs/single-manager.md).

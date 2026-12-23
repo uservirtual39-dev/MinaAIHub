@@ -13,6 +13,7 @@ No local model downloads or services on the user's PC. Use GitHub Actions exclus
 - World Bank indicators: open data, no API key. https://datahelpdesk.worldbank.org/knowledgebase/articles/889392-about-the-indicators-api-documentation
 
 ## Build order (not implemented by this document)
+The [single-manager architecture](single-manager.md) is agreed: ChatGPT primary, Gemini standby, selected workers; offline transactional state and handoff implemented first. Live orchestration remains blocked until cost and private deployment gates are satisfied.
 1. Provider registry and authenticated read-only checks implemented in [Connection Health Check](connection-health.md); free-plan attestation and billing eligibility enforcement remain pending.
 2. Usage accounting from actual API metadata, per-request budgets, no-charge eligibility enforcement, stop on exhaustion.
 3. Lightweight deterministic prompt pruning/deduplication; language optimization with fidelity tests and actual token usage comparison. LLMLingua requires a model runtime; defer unless a suitable separately authorized cloud resource exists.

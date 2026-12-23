@@ -6,3 +6,9 @@ kaggle.json
 access_token
 results/
 private/
+
+*.db
+*.db-wal
+*.db-shm
+*.sqlite
+*.sqlite3
