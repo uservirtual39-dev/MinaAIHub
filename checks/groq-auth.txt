@@ -1,2 +1,2 @@
-Explicit Groq SDK integration smoke test, 2026-12-23.
+Explicit Groq SDK check with GPT-OSS 120B confirmed in Playground, 2026-12-23.
 Fixed public prompt only; no private output.
